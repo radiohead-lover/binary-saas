@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniConvert SaaS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h2>🔢 BaseSaaS Pro</h2>
+    <p class="tier">Plan: Free Tier</p>
+    <div class="usage-box">
+      <p>API Requests Used:</p>
+      <div class="progress-bg">
+        <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <span id="usageText">0 / 10 Used</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="card">
+      <h1>Universal Base Converter</h1>
+      <p class="subtitle">Select your source notation and compute real-time cloud analytics</p>
+      
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 0.85rem; font-weight: bold; color: #475569;">Select Input Base:</label>
+        <select id="fromBaseSelect" style="margin-top: 0.25rem;">
+          <option value="2">Binary (Base 2)</option>
+          <option value="8">Octal (Base 8)</option>
+          <option value="10" selected>Decimal (Base 10)</option>
+          <option value="16">Hexadecimal (Base 16)</option>
+        </select>
+      </div>
+
+      <input type="text" id="mainInput" placeholder="Enter number value here...">
+      <button onclick="processUniversalConversion()">Process Cloud Conversion</button>
+
+      <div class="results-grid">
+        <div class="result-box">Binary (Base 2): <strong id="resBin">-</strong></div>
+        <div class="result-box">Octal (Base 8): <strong id="resOct">-</strong></div>
+        <div class="result-box">Decimal (Base 10): <strong id="resDec">-</strong></div>
+        <div class="result-box">Hexadecimal (Base 16): <strong id="resHex">-</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function processUniversalConversion() {
+      const inputVal = document.getElementById('mainInput').value;
+      const selectedBase = document.getElementById('fromBaseSelect').value;
+      
+      try {
+        const response = await fetch('http://127.0.0.1:5000/convert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            inputValue: inputVal,
+            fromBase: selectedBase 
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.status === "error") {
+          alert(data.message);
+          return;
+        }
+
+        // Output data structures inside the cards
+        document.getElementById('resBin').innerText = data.binary;
+        document.getElementById('resOct').innerText = data.octal;
+        document.getElementById('resDec').innerText = data.decimal;
+        document.getElementById('resHex').innerText = data.hexadecimal;
+
+        // Metric calculations updates
+        document.getElementById('usageText').innerText = data.currentUsage + " / 10 Used";
+        document.getElementById('progressBar').style.width = (data.currentUsage * 10) + "%";
+
+        if(data.currentUsage >= 10) {
+           alert("SaaS Limit Reached! Upgrade to premium for unlimited cloud compute.");
+        }
+
+      } catch (error) {
+        alert("Error: Is your Python Flask backend engine running in VS Code terminal?");
+      }
+    }
+  </script>
+</body>
+</html>
